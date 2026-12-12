@@ -961,8 +961,8 @@
         <span class="section-sub">Формат 9:16 • 1080 × 1920 px</span>
       </div>
       <div class="templates-grid">
-        <div class="tpl-card" id="tpl4Strips">
-          <span class="tpl-badge">Готов 🍓</span>
+        <div class="tpl-card" data-tpl="4-strips">
+          <span class="tpl-badge">Хит 🍓</span>
           <div class="tpl-preview">
             <div class="tpl-strip"></div>
             <div class="tpl-strip"></div>
@@ -974,8 +974,8 @@
           <div class="tpl-desc">4 ровные полосы сверху вниз, время по центру, имена подружек и музыка.</div>
         </div>
 
-        <div class="tpl-card soon" data-soon="Сетка 2×2">
-          <span class="tpl-badge soon-b">Скоро</span>
+        <div class="tpl-card" data-tpl="grid-2x2">
+          <span class="tpl-badge">Новое ✨</span>
           <div class="tpl-preview">
             <div class="tpl-grid-2x2">
               <div class="tpl-strip"></div>
@@ -983,42 +983,59 @@
               <div class="tpl-strip"></div>
               <div class="tpl-strip"></div>
             </div>
-            <div class="tpl-pill-mini">4 кадра</div>
+            <div class="tpl-pill-mini">2 × 2</div>
           </div>
           <div class="tpl-title">Сетка 2×2</div>
-          <div class="tpl-desc">4 крупных кадра квадратом — идеально для образов дня или реакций.</div>
+          <div class="tpl-desc">4 крупных кадра квадратом — идеально для образов дня, поездок или реакций.</div>
         </div>
 
-        <div class="tpl-card soon" data-soon="До / После">
-          <span class="tpl-badge soon-b">Скоро</span>
+        <div class="tpl-card" data-tpl="before-after">
+          <span class="tpl-badge">Новое ✨</span>
           <div class="tpl-preview">
             <div class="tpl-strip"></div>
             <div class="tpl-strip"></div>
             <div class="tpl-pill-mini">ДО / ПОСЛЕ</div>
           </div>
           <div class="tpl-title">До / После (2 фото)</div>
-          <div class="tpl-desc">2 больших кадра сверху и снизу для сравнений, макияжа или сборов.</div>
+          <div class="tpl-desc">2 больших кадра сверху и снизу — сборы, макияж, «как начиналось / сейчас».</div>
         </div>
 
-        <div class="tpl-card soon" data-soon="Polaroid-день">
-          <span class="tpl-badge soon-b">Скоро</span>
-          <div class="tpl-preview">
-            <div class="tpl-polaroid">
+        <div class="tpl-card" data-tpl="photobooth">
+          <span class="tpl-badge">Тренд 🔥</span>
+          <div class="tpl-preview" style="background:#ffd8e4;padding:10px 16px;">
+            <div style="flex:1;background:#fff;border-radius:6px;padding:5px 5px 12px;display:flex;flex-direction:column;gap:3px;box-shadow:0 3px 8px rgba(0,0,0,0.12);">
+              <div class="tpl-strip"></div>
+              <div class="tpl-strip"></div>
+              <div class="tpl-strip"></div>
               <div class="tpl-strip"></div>
             </div>
           </div>
-          <div class="tpl-title">Polaroid-история</div>
-          <div class="tpl-desc">Эстетичные фото в белых рамках с рукописной датой и подписью.</div>
+          <div class="tpl-title">Фотобудка (4 кадра)</div>
+          <div class="tpl-desc">Ретро-лента из фотобудки в белой рамке на нежном клубничном фоне.</div>
         </div>
 
-        <div class="tpl-card soon" data-soon="Ритм под бит">
-          <span class="tpl-badge soon-b">Скоро</span>
+        <div class="tpl-card" data-tpl="polaroid">
+          <span class="tpl-badge">Тренд 🔥</span>
+          <div class="tpl-preview" style="background:#fff2f5;padding:10px 12px;justify-content:center;gap:6px;">
+            <div class="tpl-polaroid" style="margin:0;transform:rotate(-4deg);flex:1;">
+              <div class="tpl-strip"></div>
+            </div>
+            <div class="tpl-polaroid" style="margin:0;transform:rotate(3deg);flex:1;">
+              <div class="tpl-strip"></div>
+            </div>
+          </div>
+          <div class="tpl-title">Polaroid-дневник</div>
+          <div class="tpl-desc">2 эстетичных полароида со скотчем в стиле скрапбукинга и подписями.</div>
+        </div>
+
+        <div class="tpl-card" data-tpl="rhythm-1">
+          <span class="tpl-badge">Новое ✨</span>
           <div class="tpl-preview">
             <div class="tpl-strip"></div>
-            <div class="tpl-pill-mini">0.4 сек ⚡</div>
+            <div class="tpl-pill-mini">0.6 сек ⚡</div>
           </div>
-          <div class="tpl-title">Ритм под бит</div>
-          <div class="tpl-desc">Быстрая динамичная нарезка полноэкранных фото под любимый трек.</div>
+          <div class="tpl-title">Ритм под бит (1 фото)</div>
+          <div class="tpl-desc">Полноэкранная динамичная смена фото под любимый трек (photo dump).</div>
         </div>
       </div>
     </div>
@@ -1238,6 +1255,97 @@ const W = 1080;
 const H = 1920;
 const SLOT_H = H / 4; // 480
 const STORAGE_KEY = "susha_reels_prefs_v2";
+
+const TEMPLATES = {
+  "4-strips": {
+    id: "4-strips",
+    name: "4 фото — Наш день",
+    shortName: "4 фото",
+    defaultDuration: 2.5,
+    defaultTime: "09:00",
+    slotCount: 4,
+    slotLabels: ["1 (верх)", "2", "3", "4 (низ)"],
+    slots: [
+      { x: 0, y: 0, w: 1080, h: 480 },
+      { x: 0, y: 480, w: 1080, h: 480 },
+      { x: 0, y: 960, w: 1080, h: 480 },
+      { x: 0, y: 1440, w: 1080, h: 480 }
+    ]
+  },
+  "grid-2x2": {
+    id: "grid-2x2",
+    name: "Сетка 2×2",
+    shortName: "Сетка 2×2",
+    defaultDuration: 2.5,
+    defaultTime: "12:00",
+    slotCount: 4,
+    slotLabels: ["1 (верх-лево)", "2 (верх-право)", "3 (низ-лево)", "4 (низ-право)"],
+    slots: [
+      { x: 0, y: 0, w: 540, h: 960 },
+      { x: 540, y: 0, w: 540, h: 960 },
+      { x: 0, y: 960, w: 540, h: 960 },
+      { x: 540, y: 960, w: 540, h: 960 }
+    ]
+  },
+  "before-after": {
+    id: "before-after",
+    name: "До / После",
+    shortName: "До / После",
+    defaultDuration: 2.5,
+    defaultTime: "ДО / ПОСЛЕ",
+    slotCount: 2,
+    slotLabels: ["1 (верх — До)", "2 (низ — После)"],
+    slots: [
+      { x: 0, y: 0, w: 1080, h: 960 },
+      { x: 0, y: 960, w: 1080, h: 960 }
+    ]
+  },
+  "photobooth": {
+    id: "photobooth",
+    name: "Фотобудка",
+    shortName: "Фотобудка",
+    defaultDuration: 2.5,
+    defaultTime: "14:00",
+    slotCount: 4,
+    slotLabels: ["Кадр 1", "Кадр 2", "Кадр 3", "Кадр 4"],
+    slots: [
+      { x: 140, y: 115, w: 800, h: 375 },
+      { x: 140, y: 520, w: 800, h: 375 },
+      { x: 140, y: 925, w: 800, h: 375 },
+      { x: 140, y: 1330, w: 800, h: 375 }
+    ]
+  },
+  "polaroid": {
+    id: "polaroid",
+    name: "Polaroid-дневник",
+    shortName: "Polaroid",
+    defaultDuration: 2.5,
+    defaultTime: "наш день 🍓",
+    slotCount: 2,
+    slotLabels: ["Полароид 1 (верх)", "Полароид 2 (низ)"],
+    slots: [
+      { x: 140, y: 185, w: 760, h: 610, angleDeg: -3.5, polaroid: true },
+      { x: 180, y: 1045, w: 760, h: 610, angleDeg: 3.2, polaroid: true }
+    ]
+  },
+  "rhythm-1": {
+    id: "rhythm-1",
+    name: "Ритм под бит",
+    shortName: "Ритм 1 фото",
+    defaultDuration: 0.6,
+    defaultTime: "",
+    slotCount: 1,
+    slotLabels: ["Полный экран"],
+    slots: [
+      { x: 0, y: 0, w: 1080, h: 1920 }
+    ]
+  }
+};
+
+let currentTemplateId = "4-strips";
+function getTemplate(tplId = currentTemplateId) {
+  return TEMPLATES[tplId] || TEMPLATES["4-strips"];
+}
 
 const FONTS = [
   { id: "Montserrat", label: "Современный", css: "'Montserrat', 'Segoe UI', sans-serif", weight: "800" },
@@ -1536,7 +1644,7 @@ function makeThumbnailDataUrl() {
     const full = document.createElement("canvas");
     full.width = W;
     full.height = H;
-    renderSceneToContext(full.getContext("2d"), scenes[0], true, 1);
+    renderSceneToContext(full.getContext("2d"), scenes[0], true, 1, currentTemplateId);
     tctx.drawImage(full, 0, 0, thumb.width, thumb.height);
     return thumb.toDataURL("image/jpeg", 0.72);
   } catch (_) { return ""; }
@@ -1548,7 +1656,7 @@ async function saveProjectToDB() {
     const payload = {
       id: currentDraftId,
       name: currentDraftName || "Без названия",
-      template: "4-strips",
+      template: currentTemplateId,
       updatedAt: Date.now(),
       thumb: makeThumbnailDataUrl(),
       currentSceneIdx,
@@ -1627,17 +1735,21 @@ function defaultDraftTitle() {
   return `Наш день ${dd}.${mm}`;
 }
 
-async function openNewDraft() {
+async function openNewDraft(tplId = "4-strips") {
   stopPreview();
   stopPreviewAudio();
+  const tpl = getTemplate(tplId);
+  currentTemplateId = tpl.id;
   currentDraftId = "draft_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-  currentDraftName = defaultDraftTitle();
+  currentDraftName = `${tpl.shortName} • ${defaultDraftTitle().replace("Наш день ", "")}`;
   projectTitleInput.value = currentDraftName;
+  prefs.duration = tpl.defaultDuration;
+  durationInput.value = tpl.defaultDuration;
   audioFile = null;
   audioArrayBuffer = null;
   audioLoadedRow.style.display = "none";
   audioEmptyRow.style.display = "flex";
-  scenes = [createScene("09:00", "")];
+  scenes = [createScene(tpl.defaultTime, "")];
   currentSceneIdx = 0;
   selectedSlotIdx = 0;
   document.body.dataset.view = "editor";
@@ -1654,6 +1766,7 @@ async function openDraft(id) {
   if (!saved) return;
   currentDraftId = saved.id;
   currentDraftName = saved.name || "Без названия";
+  currentTemplateId = (saved.template && TEMPLATES[saved.template]) ? saved.template : "4-strips";
   projectTitleInput.value = currentDraftName;
 
   if (saved.prefsCopy) {
@@ -1729,8 +1842,9 @@ async function renderDraftsHome() {
   }
 
   drafts.forEach((d) => {
+    const tpl = getTemplate(d.template || "4-strips");
     const scCount = (d.scenes || []).length;
-    const phCount = (d.scenes || []).reduce((acc, sc) => acc + (sc.slots || []).filter(sl => sl && sl.blob).length, 0);
+    const phCount = (d.scenes || []).reduce((acc, sc) => acc + (sc.slots || []).slice(0, tpl.slotCount).filter(sl => sl && sl.blob).length, 0);
     const card = document.createElement("div");
     card.className = "draft-card";
     card.innerHTML = `
@@ -1740,7 +1854,7 @@ async function renderDraftsHome() {
       <div class="draft-body">
         <div>
           <div class="draft-name">${d.name || "Без названия"}</div>
-          <div class="draft-meta">4 фото • Сцен: ${scCount} • Фото: ${phCount}<br>${formatDraftDate(d.updatedAt)}</div>
+          <div class="draft-meta">${tpl.shortName} • Сцен: ${scCount} • Фото: ${phCount}<br>${formatDraftDate(d.updatedAt)}</div>
         </div>
         <div class="draft-actions">
           <button class="btn primary sm" data-dact="open">Открыть</button>
@@ -1802,12 +1916,9 @@ projectTitleInput.addEventListener("input", () => {
   currentDraftName = projectTitleInput.value;
   scheduleSaveProject();
 });
-document.getElementById("heroNewDraftBtn").addEventListener("click", openNewDraft);
-document.getElementById("tpl4Strips").addEventListener("click", openNewDraft);
-document.querySelectorAll(".tpl-card.soon").forEach((el) => {
-  el.addEventListener("click", () => {
-    alert(`Шаблон «${el.dataset.soon}» скоро появится в Суша-рилс 🍓\nПока доступен шаблон «4 фото — Наш день»!`);
-  });
+document.getElementById("heroNewDraftBtn").addEventListener("click", () => openNewDraft("4-strips"));
+document.querySelectorAll(".tpl-card[data-tpl]").forEach((el) => {
+  el.addEventListener("click", () => openNewDraft(el.dataset.tpl));
 });
 
 async function compressImageForStorage(img, originalFile) {
@@ -1853,7 +1964,22 @@ function drawRoundedRect(c, x, y, w, h, r) {
   c.closePath();
 }
 
-function drawSlotImage(c, slot, y0, extraZoom = 1) {
+function findSlotAt(x, y, tplId = currentTemplateId) {
+  const tpl = getTemplate(tplId);
+  for (let i = tpl.slots.length - 1; i >= 0; i--) {
+    const r = tpl.slots[i];
+    if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return i;
+  }
+  // Fallback to closest slot center
+  let best = 0, bestDist = Infinity;
+  tpl.slots.forEach((r, i) => {
+    const d = Math.hypot(x - (r.x + r.w / 2), y - (r.y + r.h / 2));
+    if (d < bestDist) { bestDist = d; best = i; }
+  });
+  return best;
+}
+
+function drawSlotImageRect(c, slot, rect, extraZoom = 1) {
   const img = slot.img;
   const rot = ((slot.rotation || 0) % 360 + 360) % 360;
   const swapped = (rot === 90 || rot === 270);
@@ -1861,26 +1987,26 @@ function drawSlotImage(c, slot, y0, extraZoom = 1) {
   const effH = swapped ? img.width : img.height;
 
   const imgRatio = effW / effH;
-  const slotRatio = W / SLOT_H;
+  const slotRatio = rect.w / rect.h;
   let baseW, baseH;
   if (imgRatio > slotRatio) {
-    baseH = SLOT_H;
-    baseW = SLOT_H * imgRatio;
+    baseH = rect.h;
+    baseW = rect.h * imgRatio;
   } else {
-    baseW = W;
-    baseH = W / imgRatio;
+    baseW = rect.w;
+    baseH = rect.w / imgRatio;
   }
   const totalScale = slot.scale * extraZoom;
   const drawW = baseW * totalScale;
   const drawH = baseH * totalScale;
 
-  const maxOx = Math.max(0, (drawW - W) / 2);
-  const maxOy = Math.max(0, (drawH - SLOT_H) / 2);
+  const maxOx = Math.max(0, (drawW - rect.w) / 2);
+  const maxOy = Math.max(0, (drawH - rect.h) / 2);
   slot.offsetX = Math.max(-maxOx, Math.min(maxOx, slot.offsetX));
   slot.offsetY = Math.max(-maxOy, Math.min(maxOy, slot.offsetY));
 
-  const cx = W / 2 + slot.offsetX;
-  const cy = y0 + SLOT_H / 2 + slot.offsetY;
+  const cx = rect.x + rect.w / 2 + slot.offsetX;
+  const cy = rect.y + rect.h / 2 + slot.offsetY;
 
   c.save();
   c.translate(cx, cy);
@@ -1890,6 +2016,10 @@ function drawSlotImage(c, slot, y0, extraZoom = 1) {
   const imgDrawH = swapped ? drawW : drawH;
   c.drawImage(img, -imgDrawW / 2, -imgDrawH / 2, imgDrawW, imgDrawH);
   c.restore();
+}
+
+function drawSlotImage(c, slot, y0, extraZoom = 1) {
+  drawSlotImageRect(c, slot, { x: 0, y: y0, w: W, h: SLOT_H }, extraZoom);
 }
 
 function wrapTextLines(c, text, maxW) {
@@ -1987,41 +2117,125 @@ function renderIntroToContext(c, extraZoom = 1) {
   c.restore();
 }
 
-function renderSceneToContext(c, scene, forExport = false, extraZoom = 1) {
+function renderSceneToContext(c, scene, forExport = false, extraZoom = 1, tplId = currentTemplateId) {
+  const tpl = getTemplate(tplId);
   c.clearRect(0, 0, W, H);
-  c.fillStyle = "#2b151d";
-  c.fillRect(0, 0, W, H);
 
-  for (let i = 0; i < 4; i++) {
-    const y0 = i * SLOT_H;
-    const slot = scene.slots[i];
+  // Template-specific backgrounds
+  if (tpl.id === "photobooth") {
+    const bg = c.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, "#ffd6e3");
+    bg.addColorStop(0.5, "#ffe9f0");
+    bg.addColorStop(1, "#ffc2d6");
+    c.fillStyle = bg;
+    c.fillRect(0, 0, W, H);
+
+    // White photobooth strip card
+    c.save();
+    c.shadowColor = "rgba(170, 30, 75, 0.22)";
+    c.shadowBlur = 42;
+    c.shadowOffsetY = 14;
+    c.fillStyle = "#fffdfd";
+    drawRoundedRect(c, 96, 66, 888, 1788, 30);
+    c.fill();
+    c.restore();
+
+    // Retro footer on strip
+    c.save();
+    c.fillStyle = "#e03a68";
+    c.font = "800 32px 'Comfortaa', 'Nunito', sans-serif";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText("SUSHA PHOTOBOOTH  🍓  2026", W / 2, 1785);
+    c.restore();
+  } else if (tpl.id === "polaroid") {
+    const bg = c.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, "#fff0f4");
+    bg.addColorStop(0.5, "#ffe0ea");
+    bg.addColorStop(1, "#fff5f8");
+    c.fillStyle = bg;
+    c.fillRect(0, 0, W, H);
+
+    // Subtle notebook dots texture
+    c.fillStyle = "rgba(255, 110, 150, 0.16)";
+    for (let gx = 45; gx < W; gx += 60) {
+      for (let gy = 45; gy < H; gy += 60) {
+        c.beginPath(); c.arc(gx, gy, 3.2, 0, Math.PI * 2); c.fill();
+      }
+    }
+  } else {
+    c.fillStyle = "#2b151d";
+    c.fillRect(0, 0, W, H);
+  }
+
+  for (let i = 0; i < tpl.slotCount; i++) {
+    const rect = tpl.slots[i];
+    const slot = scene.slots[i] || createEmptySlot();
+    const angleRad = ((rect.angleDeg || 0) * Math.PI) / 180;
 
     c.save();
-    c.beginPath();
-    c.rect(0, y0, W, SLOT_H);
-    c.clip();
+    if (angleRad !== 0) {
+      const rcx = rect.x + rect.w / 2;
+      const rcy = rect.y + rect.h / 2;
+      c.translate(rcx, rcy);
+      c.rotate(angleRad);
+      c.translate(-rcx, -rcy);
+    }
+
+    // Polaroid outer white frame + washi tape
+    if (rect.polaroid) {
+      c.save();
+      c.shadowColor = "rgba(150, 30, 70, 0.24)";
+      c.shadowBlur = 34;
+      c.shadowOffsetY = 12;
+      c.fillStyle = "#ffffff";
+      drawRoundedRect(c, rect.x - 36, rect.y - 36, rect.w + 72, rect.h + 150, 14);
+      c.fill();
+      c.restore();
+
+      // Cute pastel masking tape at top center
+      c.save();
+      c.fillStyle = i % 2 === 0 ? "rgba(255, 130, 168, 0.55)" : "rgba(94, 214, 154, 0.52)";
+      c.fillRect(rect.x + rect.w / 2 - 115, rect.y - 62, 230, 48);
+      c.restore();
+    }
+
+    // Clip to slot window
+    c.save();
+    if (tpl.id === "photobooth") {
+      drawRoundedRect(c, rect.x, rect.y, rect.w, rect.h, 16);
+      c.clip();
+    } else {
+      c.beginPath();
+      c.rect(rect.x, rect.y, rect.w, rect.h);
+      c.clip();
+    }
 
     if (slot.img) {
-      drawSlotImage(c, slot, y0, extraZoom);
+      drawSlotImageRect(c, slot, rect, extraZoom);
     } else {
       c.fillStyle = i % 2 === 0 ? "#381b26" : "#442230";
-      c.fillRect(0, y0, W, SLOT_H);
+      c.fillRect(rect.x, rect.y, rect.w, rect.h);
 
       if (!forExport) {
         c.strokeStyle = "rgba(255, 175, 200, 0.28)";
         c.lineWidth = 3;
-        c.strokeRect(22, y0 + 22, W - 44, SLOT_H - 44);
+        c.strokeRect(rect.x + 18, rect.y + 18, rect.w - 36, rect.h - 36);
 
-        c.fillStyle = "rgba(255, 240, 245, 0.9)";
-        c.font = "800 42px 'Nunito', 'Segoe UI', sans-serif";
+        c.fillStyle = "rgba(255, 240, 245, 0.92)";
+        const titleSz = rect.w < 600 ? 34 : 42;
+        c.font = `800 ${titleSz}px 'Nunito', 'Segoe UI', sans-serif`;
         c.textAlign = "center";
         c.textBaseline = "middle";
         const fname = (prefs.friendNames[i] || "").trim();
-        c.fillText(fname ? `🍓 ФОТО ${i + 1} (${fname})` : `🍓 ФОТО ${i + 1}`, W / 2, y0 + SLOT_H / 2 - 22);
+        const label = (tpl.id === "4-strips" || tpl.id === "grid-2x2") && fname
+          ? `🍓 ФОТО ${i + 1} (${fname})`
+          : `🍓 ${tpl.slotLabels[i] || ("ФОТО " + (i + 1))}`;
+        c.fillText(label, rect.x + rect.w / 2, rect.y + rect.h / 2 - 20);
 
         c.fillStyle = "rgba(255, 198, 216, 0.85)";
-        c.font = "600 28px 'Nunito', 'Segoe UI', sans-serif";
-        c.fillText("Перетащи фото сюда или кликни", W / 2, y0 + SLOT_H / 2 + 30);
+        c.font = `600 ${rect.w < 600 ? 22 : 27}px 'Nunito', 'Segoe UI', sans-serif`;
+        c.fillText("Нажми, чтобы добавить фото", rect.x + rect.w / 2, rect.y + rect.h / 2 + 26);
       }
     }
 
@@ -2030,14 +2244,14 @@ function renderSceneToContext(c, scene, forExport = false, extraZoom = 1) {
       const nameText = (prefs.friendNames[i] || "").trim();
       if (nameText) {
         c.save();
-        c.font = "800 32px 'Nunito', 'Segoe UI', sans-serif";
+        c.font = "800 30px 'Nunito', 'Segoe UI', sans-serif";
         const tw = c.measureText(nameText).width;
-        const bw = tw + 38;
-        const bh = 54;
-        const bx = 26;
-        const by = y0 + (i === 0 ? 110 : 24); // Avoid Reels top header on slot 1
+        const bw = tw + 36;
+        const bh = 50;
+        const bx = rect.x + 22;
+        const by = rect.y + (rect.y === 0 ? 110 : 22);
         c.fillStyle = "rgba(22, 12, 18, 0.62)";
-        drawRoundedRect(c, bx, by, bw, bh, 27);
+        drawRoundedRect(c, bx, by, bw, bh, 25);
         c.fill();
         c.strokeStyle = "rgba(255, 180, 204, 0.5)";
         c.lineWidth = 2;
@@ -2045,7 +2259,7 @@ function renderSceneToContext(c, scene, forExport = false, extraZoom = 1) {
         c.fillStyle = "#ffffff";
         c.textAlign = "left";
         c.textBaseline = "middle";
-        c.fillText(nameText, bx + 19, by + bh / 2 + 1);
+        c.fillText(nameText, bx + 18, by + bh / 2 + 1);
         c.restore();
       }
     }
@@ -2053,18 +2267,24 @@ function renderSceneToContext(c, scene, forExport = false, extraZoom = 1) {
     if (!forExport && currentSceneIdx >= 0 && i === selectedSlotIdx) {
       c.strokeStyle = "#ff4d7d";
       c.lineWidth = 9;
-      c.strokeRect(4.5, y0 + 4.5, W - 9, SLOT_H - 9);
+      c.strokeRect(rect.x + 4.5, rect.y + 4.5, rect.w - 9, rect.h - 9);
     }
-    c.restore();
+    c.restore(); // end clip
+    c.restore(); // end angle
   }
 
-  // Dividers
+  // Dividers for edge-to-edge templates
   if (prefs.dividerStyle !== "none") {
     c.fillStyle =
       prefs.dividerStyle === "white" ? "#ffffff" :
       prefs.dividerStyle === "berry" ? "#ffb3c6" : "#000000";
-    for (const y of [480, 960, 1440]) {
-      c.fillRect(0, y - 3, W, 6);
+    if (tpl.id === "4-strips") {
+      for (const y of [480, 960, 1440]) c.fillRect(0, y - 3, W, 6);
+    } else if (tpl.id === "grid-2x2") {
+      c.fillRect(0, 960 - 3, W, 6);
+      c.fillRect(540 - 3, 0, 6, H);
+    } else if (tpl.id === "before-after") {
+      c.fillRect(0, 960 - 3, W, 6);
     }
   }
 
@@ -2072,19 +2292,14 @@ function renderSceneToContext(c, scene, forExport = false, extraZoom = 1) {
   if (!forExport && prefs.showGuides) {
     c.save();
     c.setLineDash([14, 10]);
-    c.strokeStyle = "rgba(255, 230, 240, 0.6)";
+    c.strokeStyle = "rgba(255, 230, 240, 0.55)";
     c.lineWidth = 2.5;
-    c.beginPath();
-    c.moveTo(W / 2, 0);
-    c.lineTo(W / 2, H);
-    c.stroke();
-    for (let i = 0; i < 4; i++) {
-      const eyeY = i * SLOT_H + SLOT_H * 0.42;
-      c.beginPath();
-      c.moveTo(220, eyeY);
-      c.lineTo(W - 220, eyeY);
-      c.stroke();
-    }
+    tpl.slots.forEach((r) => {
+      const cx = r.x + r.w / 2;
+      const eyeY = r.y + r.h * 0.42;
+      c.beginPath(); c.moveTo(cx, r.y); c.lineTo(cx, r.y + r.h); c.stroke();
+      c.beginPath(); c.moveTo(r.x + r.w * 0.2, eyeY); c.lineTo(r.x + r.w * 0.8, eyeY); c.stroke();
+    });
     c.restore();
   }
 
@@ -2234,17 +2449,19 @@ function renderSceneList() {
     sceneListEl.appendChild(introEl);
   }
 
+  const tpl = getTemplate();
   scenes.forEach((sc, idx) => {
     const el = document.createElement("div");
     el.className = "scene-item" + (idx === currentSceneIdx ? " active" : "");
-    const filledCount = sc.slots.filter(s => s.img).length;
+    const activeSlots = sc.slots.slice(0, tpl.slotCount);
+    const filledCount = activeSlots.filter(s => s.img).length;
     el.innerHTML = `
       <div class="scene-info">
         <div class="scene-time">${idx + 1}. ${sc.time || "Без времени"}</div>
         ${sc.subtitle ? `<div class="scene-sub">${sc.subtitle}</div>` : ""}
-        <div class="scene-meta">Фото: ${filledCount} / 4</div>
+        <div class="scene-meta">Фото: ${filledCount} / ${tpl.slotCount}</div>
         <div class="scene-dots">
-          ${sc.slots.map(s => `<span class="dot ${s.img ? "filled" : ""}"></span>`).join("")}
+          ${activeSlots.map(s => `<span class="dot ${s.img ? "filled" : ""}"></span>`).join("")}
         </div>
       </div>
       <div class="scene-actions">
@@ -2286,22 +2503,29 @@ function renderSceneList() {
 
 function renderSlotList() {
   const sc = currentScene();
+  const tpl = getTemplate();
+  if (selectedSlotIdx >= tpl.slotCount) selectedSlotIdx = 0;
+  const upload4Btn = document.getElementById("upload4Btn");
+  if (upload4Btn) upload4Btn.textContent = tpl.slotCount === 1 ? "📸 Выбрать фото" : `📸 ${tpl.slotCount} фото`;
+
   slotListEl.innerHTML = "";
-  const defaults = ["1 (верх)", "2", "3", "4 (низ)"];
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < tpl.slotCount; i++) {
     const row = document.createElement("div");
     row.className = "slot-row" + (i === selectedSlotIdx ? " selected" : "");
     const fname = (prefs.friendNames[i] || "").trim();
-    const label = fname ? `Фото ${i + 1} • ${fname}` : `Фото ${defaults[i]}`;
+    const label = (tpl.id === "4-strips" || tpl.id === "grid-2x2") && fname
+      ? `Фото ${i + 1} • ${fname}`
+      : (tpl.slotLabels[i] || `Фото ${i + 1}`);
     row.innerHTML = `
       <div class="slot-label">
         <span>${sc.slots[i].img ? "🍓" : "⬜"}</span>
         <span>${label}</span>
       </div>
+      ${tpl.slotCount > 1 ? `
       <div class="scene-actions">
-        <button class="icon-btn" title="Поменять с верхним" data-swap="up" ${i === 0 ? "disabled" : ""}>↑</button>
-        <button class="icon-btn" title="Поменять с нижним" data-swap="down" ${i === 3 ? "disabled" : ""}>↓</button>
-      </div>
+        <button class="icon-btn" title="Поменять с предыдущим" data-swap="up" ${i === 0 ? "disabled" : ""}>↑</button>
+        <button class="icon-btn" title="Поменять со следующим" data-swap="down" ${i === tpl.slotCount - 1 ? "disabled" : ""}>↓</button>
+      </div>` : ""}
     `;
     row.addEventListener("click", (e) => {
       const sw = e.target.dataset.swap;
@@ -2310,7 +2534,7 @@ function renderSlotList() {
         selectedSlotIdx = i - 1;
         renderAll();
         scheduleSaveProject();
-      } else if (sw === "down" && i < 3) {
+      } else if (sw === "down" && i < tpl.slotCount - 1) {
         [sc.slots[i + 1], sc.slots[i]] = [sc.slots[i], sc.slots[i + 1]];
         selectedSlotIdx = i + 1;
         renderAll();
@@ -2357,7 +2581,7 @@ canvas.addEventListener("mousedown", (e) => {
   if (Date.now() - lastTouchTime < 600) return; // Ignore synthetic mouse event after touch
   if (currentSceneIdx === -1) return;
   const { x, y } = getCanvasCoords(e.clientX, e.clientY);
-  selectedSlotIdx = Math.min(3, Math.max(0, Math.floor(y / SLOT_H)));
+  selectedSlotIdx = findSlotAt(x, y);
   const slot = currentScene().slots[selectedSlotIdx];
   isDragging = true;
   dragMoved = false;
@@ -2394,8 +2618,8 @@ window.addEventListener("mouseup", () => {
 canvas.addEventListener("click", (e) => {
   if (currentSceneIdx === -1) return;
   if (dragMoved) { dragMoved = false; return; }
-  const { y } = getCanvasCoords(e.clientX, e.clientY);
-  selectedSlotIdx = Math.min(3, Math.max(0, Math.floor(y / SLOT_H)));
+  const { x, y } = getCanvasCoords(e.clientX, e.clientY);
+  selectedSlotIdx = findSlotAt(x, y);
   renderAll();
   if (!currentScene().slots[selectedSlotIdx].img) {
     singleFileInput.value = "";
@@ -2406,8 +2630,8 @@ canvas.addEventListener("click", (e) => {
 canvas.addEventListener("wheel", (e) => {
   if (currentSceneIdx === -1) return;
   e.preventDefault();
-  const { y } = getCanvasCoords(e.clientX, e.clientY);
-  selectedSlotIdx = Math.min(3, Math.max(0, Math.floor(y / SLOT_H)));
+  const { x, y } = getCanvasCoords(e.clientX, e.clientY);
+  selectedSlotIdx = findSlotAt(x, y);
   const slot = currentScene().slots[selectedSlotIdx];
   if (!slot.img) return;
   const delta = e.deltaY < 0 ? 0.08 : -0.08;
@@ -2423,7 +2647,7 @@ canvas.addEventListener("touchstart", (e) => {
   if (e.touches.length === 1) {
     const t = e.touches[0];
     const { x, y } = getCanvasCoords(t.clientX, t.clientY);
-    selectedSlotIdx = Math.min(3, Math.max(0, Math.floor(y / SLOT_H)));
+    selectedSlotIdx = findSlotAt(x, y);
     const slot = currentScene().slots[selectedSlotIdx];
     isDragging = true;
     dragMoved = false;
@@ -2497,12 +2721,13 @@ canvasFrame.addEventListener("drop", async (e) => {
   if (files.length === 0) return;
   if (currentSceneIdx === -1) currentSceneIdx = 0;
   if (files.length >= 2) {
-    for (let i = 0; i < Math.min(4, files.length); i++) {
+    const maxN = getTemplate().slotCount;
+    for (let i = 0; i < Math.min(maxN, files.length); i++) {
       await setSlotImage(currentSceneIdx, i, files[i]);
     }
   } else {
-    const { y } = getCanvasCoords(e.clientX, e.clientY);
-    selectedSlotIdx = Math.min(3, Math.max(0, Math.floor(y / SLOT_H)));
+    const { x, y } = getCanvasCoords(e.clientX, e.clientY);
+    selectedSlotIdx = findSlotAt(x, y);
     await setSlotImage(currentSceneIdx, selectedSlotIdx, files[0]);
   }
 });
@@ -2566,7 +2791,8 @@ document.getElementById("upload4Btn").addEventListener("click", () => {
   multiFileInput.click();
 });
 multiFileInput.addEventListener("change", async (e) => {
-  const files = Array.from(e.target.files).slice(0, 4);
+  const maxN = getTemplate().slotCount;
+  const files = Array.from(e.target.files).slice(0, maxN);
   if (currentSceneIdx === -1) currentSceneIdx = 0;
   for (let i = 0; i < files.length; i++) {
     await setSlotImage(currentSceneIdx, i, files[i]);

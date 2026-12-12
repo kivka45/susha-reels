@@ -1,0 +1,5 @@
+# Keep only web app files on GitHub Pages
+*.psd
+*.py
+preview.png
+reels-4-friends.html
