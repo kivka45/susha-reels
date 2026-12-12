@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>🍓 Суша-рилс — Конструктор 4 фото</title>
+<title>🍓 Суша-рилс — Конструктор Reels</title>
+<meta name="theme-color" content="#ff3868">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Суша-рилс">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Comfortaa:wght@700&family=Marck+Script&family=Montserrat:wght@700;800&family=Nunito:wght@500;700;800&family=Oswald:wght@600;700&family=Pacifico&family=Playfair+Display:ital,wght@0,700;1,700&family=Rubik:wght@600;700&display=swap" rel="stylesheet">
@@ -133,6 +140,315 @@
     border-radius: 999px;
     border: 1px solid var(--border);
   }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .project-title-input {
+    background: var(--panel-soft) !important;
+    border: 1.5px solid var(--border) !important;
+    border-radius: 10px !important;
+    padding: 5px 10px !important;
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    color: var(--text) !important;
+    width: 190px !important;
+  }
+  .project-title-input:focus {
+    background: #fff !important;
+    border-color: var(--berry) !important;
+  }
+
+  /* Home View (Templates + Drafts) */
+  #homeView {
+    flex: 1;
+    overflow-y: auto;
+    padding: 26px 24px 48px;
+  }
+  .home-container {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .hero-banner {
+    background: linear-gradient(135deg, rgba(255, 56, 104, 0.94) 0%, rgba(255, 118, 156, 0.92) 100%);
+    border-radius: 24px;
+    padding: 24px 28px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    box-shadow: 0 14px 36px rgba(255, 56, 104, 0.24);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-banner::before {
+    content: "🍓";
+    position: absolute;
+    right: -10px;
+    bottom: -24px;
+    font-size: 130px;
+    opacity: 0.14;
+    transform: rotate(-18deg);
+    pointer-events: none;
+  }
+  .hero-text h2 {
+    margin: 0 0 6px;
+    font-family: 'Comfortaa', 'Nunito', sans-serif;
+    font-size: 24px;
+  }
+  .hero-text p {
+    margin: 0;
+    font-size: 14px;
+    opacity: 0.95;
+    max-width: 560px;
+    line-height: 1.45;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    z-index: 1;
+  }
+  .btn.white {
+    background: #ffffff;
+    color: var(--berry-dark);
+    border-color: transparent;
+    box-shadow: 0 6px 18px rgba(130, 12, 48, 0.2);
+  }
+  .btn.white:hover { background: #fff5f8; color: var(--berry); }
+  .btn.glass {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.45);
+    backdrop-filter: blur(6px);
+  }
+  .btn.glass:hover { background: rgba(255, 255, 255, 0.3); border-color: #fff; }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .section-head h3 {
+    margin: 0;
+    font-family: 'Comfortaa', 'Nunito', sans-serif;
+    font-size: 18px;
+    color: var(--text);
+  }
+  .section-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  /* Templates Grid */
+  .templates-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 14px;
+  }
+  .tpl-card {
+    background: var(--panel-solid);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: transform 0.18s cubic-bezier(.34,1.56,.64,1), border-color 0.18s, box-shadow 0.18s;
+    position: relative;
+  }
+  .tpl-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--berry);
+    box-shadow: var(--shadow-md);
+  }
+  .tpl-card.soon {
+    opacity: 0.78;
+    cursor: default;
+  }
+  .tpl-card.soon:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+  }
+  .tpl-preview {
+    width: 100%;
+    aspect-ratio: 9 / 14;
+    border-radius: 12px;
+    background: #fff0f4;
+    border: 1.5px solid var(--border);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+  .tpl-strip {
+    flex: 1;
+    border-radius: 5px;
+    background: linear-gradient(135deg, #ff85a9, #ff5686);
+    opacity: 0.85;
+  }
+  .tpl-strip:nth-child(even) { opacity: 0.65; }
+  .tpl-pill-mini {
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    background: #ff2e63;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 99px;
+    border: 2px solid #fff;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  }
+  .tpl-grid-2x2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 4px;
+    flex: 1;
+  }
+  .tpl-polaroid {
+    flex: 1;
+    background: #fff;
+    border-radius: 6px;
+    padding: 6px 6px 20px;
+    box-shadow: 0 4px 10px rgba(255,56,104,0.14);
+    display: flex;
+    transform: rotate(-3deg);
+    margin: 8px 4px;
+  }
+  .tpl-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 99px;
+    background: linear-gradient(135deg, #2bb673, #3ecf89);
+    color: #fff;
+  }
+  .tpl-badge.soon-b {
+    background: #ffe0ea;
+    color: var(--berry-dark);
+  }
+  .tpl-title { font-weight: 800; font-size: 14.5px; }
+  .tpl-desc { font-size: 12px; color: var(--muted); line-height: 1.35; }
+
+  /* Drafts Grid */
+  .drafts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 14px;
+  }
+  .draft-card {
+    background: var(--panel-solid);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 12px;
+    display: flex;
+    gap: 12px;
+    align-items: stretch;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: transform 0.16s cubic-bezier(.34,1.56,.64,1), border-color 0.16s, box-shadow 0.16s;
+  }
+  .draft-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--berry);
+    box-shadow: var(--shadow-md);
+  }
+  .draft-thumb {
+    width: 68px;
+    aspect-ratio: 9 / 16;
+    border-radius: 10px;
+    background: linear-gradient(150deg, #3a1c28, #57283b);
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+  }
+  .draft-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .draft-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .draft-name {
+    font-weight: 800;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .draft-meta { font-size: 11.5px; color: var(--muted); font-weight: 600; line-height: 1.4; }
+  .draft-actions { display: flex; gap: 4px; margin-top: 2px; }
+  .empty-drafts {
+    background: rgba(255,255,255,0.75);
+    border: 1.5px dashed var(--border-strong);
+    border-radius: 18px;
+    padding: 26px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  /* View visibility toggles */
+  body[data-view="home"] #editorView,
+  body[data-view="home"] #mobileTabs,
+  body[data-view="home"] .editor-only { display: none !important; }
+  body[data-view="editor"] #homeView,
+  body[data-view="editor"] .home-only { display: none !important; }
+
+  /* Install modal for iOS / instructions */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(61, 28, 39, 0.45);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 1000;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 22px;
+    padding: 22px;
+    max-width: 400px;
+    width: 100%;
+    box-shadow: 0 20px 50px rgba(224, 36, 84, 0.25);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .modal-card h3 { margin: 0; font-family: 'Comfortaa', sans-serif; color: var(--berry-dark); font-size: 18px; }
+  .modal-card p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--text); }
 
   /* Mobile bottom tabs (hidden on desktop) */
   .mobile-tabs {
@@ -517,10 +833,15 @@
   /* Mobile responsive layout */
   @media (max-width: 960px) {
     body { height: 100dvh; }
-    header { height: 52px; padding: 0 14px; }
+    header { height: 54px; padding: 0 12px; gap: 8px; }
     .header-hint { display: none; }
-    .brand-title { font-size: 18px; }
-    .badge { font-size: 10px; padding: 2px 7px; }
+    .brand-title { font-size: 17px; }
+    .badge.hide-mob { display: none; }
+    .project-title-input { width: 125px !important; font-size: 12px !important; padding: 4px 8px !important; }
+    #homeView { padding: 16px 14px 36px; }
+    .hero-banner { padding: 18px; }
+    .hero-text h2 { font-size: 20px; }
+    .templates-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .mobile-tabs { display: flex; }
     .main {
       display: flex;
@@ -562,10 +883,11 @@
   }
 </style>
 </head>
-<body data-mob-tab="stage">
+<body data-view="home" data-mob-tab="stage">
 
 <header>
   <div class="brand" id="brandLogo" title="Нажми на клубничку!">
+    <button class="btn sm editor-only" id="backToHomeBtn" title="К шаблонам и черновикам">← Проекты</button>
     <div class="strawberry-logo" id="strawberryLogo">
       <span class="sparkle s1">✨</span>
       <span class="sparkle s2">🍓</span>
@@ -592,14 +914,121 @@
         </defs>
       </svg>
     </div>
-    <h1 class="brand-title">Суша-рилс</h1>
-    <span class="badge">9:16 • 1080×1920</span>
-    <span class="badge" id="saveBadge" style="background:#e7faef;color:#1d8a55;border-color:#a5e6c3;">💾 Сохранено</span>
+    <h1 class="brand-title home-only">Суша-рилс</h1>
+    <span class="badge hide-mob home-only">9:16 • 1080×1920</span>
+    <input type="text" class="project-title-input editor-only" id="projectTitleInput" placeholder="Название черновика">
+    <span class="badge editor-only" id="saveBadge" style="background:#e7faef;color:#1d8a55;border-color:#a5e6c3;">💾 Сохранено</span>
   </div>
-  <div class="header-hint">🍓 Перетаскивай фото • Двигай мышкой/пальцем • Колёсико или щипок = масштаб</div>
+  <div class="header-right">
+    <button class="btn primary sm home-only" id="installPwaBtn">📲 Установить приложение</button>
+    <div class="header-hint editor-only">🍓 Перетаскивай фото • Двигай мышкой/пальцем • Колёсико/щипок = зум</div>
+  </div>
 </header>
 
-<div class="main">
+<!-- HOME VIEW: Template Picker + Drafts -->
+<section id="homeView">
+  <div class="home-container">
+    <div class="hero-banner">
+      <div class="hero-text">
+        <h2>Привет! Добро пожаловать в Суша-рилс 🍓</h2>
+        <p>Собирай стильные Reels прямо на телефоне или ПК. Все фото и черновики хранятся только на твоём устройстве и никуда не отправляются.</p>
+      </div>
+      <div class="hero-actions">
+        <button class="btn white" id="heroNewDraftBtn">✨ Новый ролик (4 фото)</button>
+        <button class="btn glass" id="heroInstallBtn">📲 На экран «Домой»</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-head">
+        <h3>📂 Мои черновики</h3>
+        <span class="section-sub" id="draftsCountLabel">0 проектов</span>
+      </div>
+      <div class="drafts-grid" id="draftsGrid"></div>
+    </div>
+
+    <div>
+      <div class="section-head">
+        <h3>🎨 Выбери шаблон для Reels</h3>
+        <span class="section-sub">Формат 9:16 • 1080 × 1920 px</span>
+      </div>
+      <div class="templates-grid">
+        <div class="tpl-card" id="tpl4Strips">
+          <span class="tpl-badge">Готов 🍓</span>
+          <div class="tpl-preview">
+            <div class="tpl-strip"></div>
+            <div class="tpl-strip"></div>
+            <div class="tpl-strip"></div>
+            <div class="tpl-strip"></div>
+            <div class="tpl-pill-mini">10:00</div>
+          </div>
+          <div class="tpl-title">4 фото — «Наш день»</div>
+          <div class="tpl-desc">4 ровные полосы сверху вниз, время по центру, имена подружек и музыка.</div>
+        </div>
+
+        <div class="tpl-card soon" data-soon="Сетка 2×2">
+          <span class="tpl-badge soon-b">Скоро</span>
+          <div class="tpl-preview">
+            <div class="tpl-grid-2x2">
+              <div class="tpl-strip"></div>
+              <div class="tpl-strip"></div>
+              <div class="tpl-strip"></div>
+              <div class="tpl-strip"></div>
+            </div>
+            <div class="tpl-pill-mini">4 кадра</div>
+          </div>
+          <div class="tpl-title">Сетка 2×2</div>
+          <div class="tpl-desc">4 крупных кадра квадратом — идеально для образов дня или реакций.</div>
+        </div>
+
+        <div class="tpl-card soon" data-soon="До / После">
+          <span class="tpl-badge soon-b">Скоро</span>
+          <div class="tpl-preview">
+            <div class="tpl-strip"></div>
+            <div class="tpl-strip"></div>
+            <div class="tpl-pill-mini">ДО / ПОСЛЕ</div>
+          </div>
+          <div class="tpl-title">До / После (2 фото)</div>
+          <div class="tpl-desc">2 больших кадра сверху и снизу для сравнений, макияжа или сборов.</div>
+        </div>
+
+        <div class="tpl-card soon" data-soon="Polaroid-день">
+          <span class="tpl-badge soon-b">Скоро</span>
+          <div class="tpl-preview">
+            <div class="tpl-polaroid">
+              <div class="tpl-strip"></div>
+            </div>
+          </div>
+          <div class="tpl-title">Polaroid-история</div>
+          <div class="tpl-desc">Эстетичные фото в белых рамках с рукописной датой и подписью.</div>
+        </div>
+
+        <div class="tpl-card soon" data-soon="Ритм под бит">
+          <span class="tpl-badge soon-b">Скоро</span>
+          <div class="tpl-preview">
+            <div class="tpl-strip"></div>
+            <div class="tpl-pill-mini">0.4 сек ⚡</div>
+          </div>
+          <div class="tpl-title">Ритм под бит</div>
+          <div class="tpl-desc">Быстрая динамичная нарезка полноэкранных фото под любимый трек.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PWA Install Hint Modal (for iOS Safari / desktop browsers without native prompt) -->
+<div class="modal-backdrop" id="installModal">
+  <div class="modal-card">
+    <h3>🍓 Установить Суша-рилс</h3>
+    <p><b>На iPhone (Safari):</b><br>1. Нажми кнопку <b>«Поделиться»</b> (квадрат со стрелкой вверх внизу экрана).<br>2. Выбери <b>«На экран „Домой“»</b> → <b>«Добавить»</b>.</p>
+    <p><b>На Android (Chrome):</b><br>1. Нажми <b>⋮ (три точки)</b> справа сверху.<br>2. Выбери <b>«Установить приложение»</b> или <b>«Добавить на гл. экран»</b>.</p>
+    <p>Появится красивая иконка с клубничкой, и конструктор будет открываться как настоящее приложение!</p>
+    <button class="btn primary full" id="closeInstallModalBtn">Понятно 🍓</button>
+  </div>
+</div>
+
+<div class="main" id="editorView">
   <!-- Left: Scenes list -->
   <aside class="sidebar left">
     <div class="sidebar-header">
@@ -830,6 +1259,8 @@ let currentSceneIdx = 0; // -1 means Intro preview!
 let selectedSlotIdx = 0;
 let isPlayingPreview = false;
 let previewTimer = null;
+let currentDraftId = null;
+let currentDraftName = "Новый ролик";
 
 // Persisted preferences
 let prefs = {
@@ -998,18 +1429,47 @@ function loadImageFile(file) {
   });
 }
 
-// IndexedDB Autosave (survives refresh & tab close on PC and mobile!)
-const DB_NAME = "susha_reels_db_v1";
-const STORE_NAME = "project";
+// IndexedDB Multi-Drafts Storage (survives refresh & tab close on PC and mobile!)
+const DB_NAME = "susha_reels_drafts_v2";
+const STORE_NAME = "drafts";
+const LEGACY_DB_NAME = "susha_reels_db_v1";
 const saveBadgeEl = document.getElementById("saveBadge");
+const projectTitleInput = document.getElementById("projectTitleInput");
+const draftsGridEl = document.getElementById("draftsGrid");
+const draftsCountLabel = document.getElementById("draftsCountLabel");
 let saveTimer = null;
 
-function openProjectDB() {
+// Register Service Worker & PWA Install Prompt
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
+let deferredInstallPrompt = null;
+const installModal = document.getElementById("installModal");
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+});
+
+async function handleInstallClick() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+  } else {
+    installModal.classList.add("open");
+  }
+}
+document.getElementById("installPwaBtn").addEventListener("click", handleInstallClick);
+document.getElementById("heroInstallBtn").addEventListener("click", handleInstallClick);
+document.getElementById("closeInstallModalBtn").addEventListener("click", () => installModal.classList.remove("open"));
+installModal.addEventListener("click", (e) => { if (e.target === installModal) installModal.classList.remove("open"); });
+
+function openDraftsDB() {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, 1);
     req.onupgradeneeded = () => {
       if (!req.result.objectStoreNames.contains(STORE_NAME)) {
-        req.result.createObjectStore(STORE_NAME);
+        req.result.createObjectStore(STORE_NAME, { keyPath: "id" });
       }
     };
     req.onsuccess = () => resolve(req.result);
@@ -1017,13 +1477,74 @@ function openProjectDB() {
   });
 }
 
-async function saveProjectToDB() {
-  if (!window.indexedDB) return;
+async function listAllDrafts() {
+  if (!window.indexedDB) return [];
+  const db = await openDraftsDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readonly");
+    const req = tx.objectStore(STORE_NAME).getAll();
+    req.onsuccess = () => resolve((req.result || []).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)));
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function getDraftById(id) {
+  const db = await openDraftsDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readonly");
+    const req = tx.objectStore(STORE_NAME).get(id);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function putDraft(draftObj) {
+  const db = await openDraftsDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    tx.objectStore(STORE_NAME).put(draftObj);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function deleteDraftById(id) {
+  const db = await openDraftsDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    tx.objectStore(STORE_NAME).delete(id);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+function makeThumbnailDataUrl() {
   try {
-    const db = await openProjectDB();
+    const thumb = document.createElement("canvas");
+    thumb.width = 180;
+    thumb.height = 320;
+    const tctx = thumb.getContext("2d");
+    const full = document.createElement("canvas");
+    full.width = W;
+    full.height = H;
+    renderSceneToContext(full.getContext("2d"), scenes[0], true, 1);
+    tctx.drawImage(full, 0, 0, thumb.width, thumb.height);
+    return thumb.toDataURL("image/jpeg", 0.72);
+  } catch (_) { return ""; }
+}
+
+async function saveProjectToDB() {
+  if (!window.indexedDB || !currentDraftId) return;
+  try {
     const payload = {
+      id: currentDraftId,
+      name: currentDraftName || "Без названия",
+      template: "4-strips",
+      updatedAt: Date.now(),
+      thumb: makeThumbnailDataUrl(),
       currentSceneIdx,
       selectedSlotIdx,
+      prefsCopy: { ...prefs, friendNames: [...prefs.friendNames] },
       audio: audioFile && audioArrayBuffer
         ? { name: audioFile.name, type: audioFile.type || "audio/mpeg", buffer: audioArrayBuffer }
         : null,
@@ -1041,12 +1562,7 @@ async function saveProjectToDB() {
         }))
       }))
     };
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readwrite");
-      tx.objectStore(STORE_NAME).put(payload, "current");
-      tx.oncomplete = resolve;
-      tx.onerror = () => reject(tx.error);
-    });
+    await putDraft(payload);
     if (saveBadgeEl) saveBadgeEl.textContent = "💾 Сохранено";
   } catch (err) {
     console.warn("Autosave failed:", err);
@@ -1059,76 +1575,233 @@ function scheduleSaveProject() {
   saveTimer = setTimeout(saveProjectToDB, 350);
 }
 
-async function clearProjectDB() {
+async function migrateLegacyDraftIfNeeded() {
   if (!window.indexedDB) return;
   try {
-    const db = await openProjectDB();
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readwrite");
-      tx.objectStore(STORE_NAME).delete("current");
-      tx.oncomplete = resolve;
-      tx.onerror = () => reject(tx.error);
+    const existing = await listAllDrafts();
+    if (existing.length > 0) return;
+    const legacy = await new Promise((resolve) => {
+      const req = indexedDB.open(LEGACY_DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains("project")) req.result.createObjectStore("project");
+      };
+      req.onsuccess = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains("project")) return resolve(null);
+        const tx = db.transaction("project", "readonly");
+        const g = tx.objectStore("project").get("current");
+        g.onsuccess = () => resolve(g.result || null);
+        g.onerror = () => resolve(null);
+      };
+      req.onerror = () => resolve(null);
     });
+    if (legacy && Array.isArray(legacy.scenes) && legacy.scenes.length > 0) {
+      await putDraft({
+        id: "draft_" + Date.now(),
+        name: "Мой первый ролик 🍓",
+        template: "4-strips",
+        updatedAt: Date.now(),
+        thumb: "",
+        currentSceneIdx: legacy.currentSceneIdx || 0,
+        selectedSlotIdx: legacy.selectedSlotIdx || 0,
+        audio: legacy.audio || null,
+        scenes: legacy.scenes
+      });
+    }
   } catch (_) {}
 }
 
-async function restoreProjectFromDB() {
-  if (!window.indexedDB) return;
-  try {
-    const db = await openProjectDB();
-    const saved = await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readonly");
-      const req = tx.objectStore(STORE_NAME).get("current");
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
-    });
-    if (!saved || !Array.isArray(saved.scenes) || saved.scenes.length === 0) return;
-
-    const restoredScenes = [];
-    for (const sc of saved.scenes) {
-      const slots = [];
-      for (let i = 0; i < 4; i++) {
-        const raw = sc.slots && sc.slots[i];
-        const slot = createEmptySlot();
-        if (raw) {
-          slot.scale = raw.scale || 1;
-          slot.offsetX = raw.offsetX || 0;
-          slot.offsetY = raw.offsetY || 0;
-          slot.flipX = !!raw.flipX;
-          slot.rotation = raw.rotation || 0;
-          if (raw.blob) {
-            slot.blob = raw.blob;
-            try { slot.img = await loadImageFile(raw.blob); } catch (_) { slot.blob = null; }
-          }
-        }
-        slots.push(slot);
-      }
-      restoredScenes.push({
-        id: sc.id || Math.random().toString(36).slice(2),
-        time: sc.time || "",
-        subtitle: sc.subtitle || "",
-        slots
-      });
-    }
-    scenes = restoredScenes;
-    currentSceneIdx = Math.min(Math.max(prefs.introEnabled ? -1 : 0, saved.currentSceneIdx || 0), scenes.length - 1);
-    selectedSlotIdx = Math.min(3, Math.max(0, saved.selectedSlotIdx || 0));
-
-    if (saved.audio && saved.audio.buffer) {
-      audioArrayBuffer = saved.audio.buffer;
-      audioFile = new File([saved.audio.buffer], saved.audio.name || "music.mp3", { type: saved.audio.type || "audio/mpeg" });
-      audioNameLabel.textContent = "🎵 " + audioFile.name;
-      audioEmptyRow.style.display = "none";
-      audioLoadedRow.style.display = "flex";
-    }
-    renderAll();
-  } catch (err) {
-    console.warn("Restore failed:", err);
-  }
+function defaultDraftTitle() {
+  const d = new Date();
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  return `Наш день ${dd}.${mm}`;
 }
 
+async function openNewDraft() {
+  stopPreview();
+  stopPreviewAudio();
+  currentDraftId = "draft_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+  currentDraftName = defaultDraftTitle();
+  projectTitleInput.value = currentDraftName;
+  audioFile = null;
+  audioArrayBuffer = null;
+  audioLoadedRow.style.display = "none";
+  audioEmptyRow.style.display = "flex";
+  scenes = [createScene("09:00", "")];
+  currentSceneIdx = 0;
+  selectedSlotIdx = 0;
+  document.body.dataset.view = "editor";
+  document.body.dataset.mobTab = "stage";
+  document.querySelectorAll(".mob-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === "stage"));
+  renderAll();
+  await saveProjectToDB();
+}
+
+async function openDraft(id) {
+  stopPreview();
+  stopPreviewAudio();
+  const saved = await getDraftById(id);
+  if (!saved) return;
+  currentDraftId = saved.id;
+  currentDraftName = saved.name || "Без названия";
+  projectTitleInput.value = currentDraftName;
+
+  if (saved.prefsCopy) {
+    prefs = { ...prefs, ...saved.prefsCopy };
+    syncControlsFromPrefs();
+  }
+
+  const restoredScenes = [];
+  for (const sc of (saved.scenes || [])) {
+    const slots = [];
+    for (let i = 0; i < 4; i++) {
+      const raw = sc.slots && sc.slots[i];
+      const slot = createEmptySlot();
+      if (raw) {
+        slot.scale = raw.scale || 1;
+        slot.offsetX = raw.offsetX || 0;
+        slot.offsetY = raw.offsetY || 0;
+        slot.flipX = !!raw.flipX;
+        slot.rotation = raw.rotation || 0;
+        if (raw.blob) {
+          slot.blob = raw.blob;
+          try { slot.img = await loadImageFile(raw.blob); } catch (_) { slot.blob = null; }
+        }
+      }
+      slots.push(slot);
+    }
+    restoredScenes.push({
+      id: sc.id || Math.random().toString(36).slice(2),
+      time: sc.time || "",
+      subtitle: sc.subtitle || "",
+      slots
+    });
+  }
+  scenes = restoredScenes.length ? restoredScenes : [createScene("09:00", "")];
+  currentSceneIdx = Math.min(Math.max(prefs.introEnabled ? -1 : 0, saved.currentSceneIdx || 0), scenes.length - 1);
+  selectedSlotIdx = Math.min(3, Math.max(0, saved.selectedSlotIdx || 0));
+
+  if (saved.audio && saved.audio.buffer) {
+    audioArrayBuffer = saved.audio.buffer;
+    audioFile = new File([saved.audio.buffer], saved.audio.name || "music.mp3", { type: saved.audio.type || "audio/mpeg" });
+    audioNameLabel.textContent = "🎵 " + audioFile.name;
+    audioEmptyRow.style.display = "none";
+    audioLoadedRow.style.display = "flex";
+  } else {
+    audioFile = null;
+    audioArrayBuffer = null;
+    audioLoadedRow.style.display = "none";
+    audioEmptyRow.style.display = "flex";
+  }
+
+  document.body.dataset.view = "editor";
+  document.body.dataset.mobTab = "stage";
+  document.querySelectorAll(".mob-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === "stage"));
+  renderAll();
+  if (saveBadgeEl) saveBadgeEl.textContent = "💾 Сохранено";
+}
+
+function formatDraftDate(ts) {
+  if (!ts) return "";
+  const d = new Date(ts);
+  return d.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" }) + " в " +
+    d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+}
+
+async function renderDraftsHome() {
+  const drafts = await listAllDrafts();
+  draftsCountLabel.textContent = `${drafts.length} ${drafts.length === 1 ? "черновик" : drafts.length >= 2 && drafts.length <= 4 ? "черновика" : "черновиков"}`;
+  draftsGridEl.innerHTML = "";
+
+  if (drafts.length === 0) {
+    draftsGridEl.innerHTML = `<div class="empty-drafts" style="grid-column:1/-1;">Пока нет черновиков 🍓 Нажми <b>«Новый ролик (4 фото)»</b> выше или выбери шаблон ниже!</div>`;
+    return;
+  }
+
+  drafts.forEach((d) => {
+    const scCount = (d.scenes || []).length;
+    const phCount = (d.scenes || []).reduce((acc, sc) => acc + (sc.slots || []).filter(sl => sl && sl.blob).length, 0);
+    const card = document.createElement("div");
+    card.className = "draft-card";
+    card.innerHTML = `
+      <div class="draft-thumb">
+        ${d.thumb ? `<img src="${d.thumb}" alt="">` : "🍓"}
+      </div>
+      <div class="draft-body">
+        <div>
+          <div class="draft-name">${d.name || "Без названия"}</div>
+          <div class="draft-meta">4 фото • Сцен: ${scCount} • Фото: ${phCount}<br>${formatDraftDate(d.updatedAt)}</div>
+        </div>
+        <div class="draft-actions">
+          <button class="btn primary sm" data-dact="open">Открыть</button>
+          <button class="icon-btn bordered" title="Переименовать" data-dact="rename">✏️</button>
+          <button class="icon-btn bordered" title="Дублировать" data-dact="dup">📄</button>
+          <button class="icon-btn bordered del" title="Удалить" data-dact="del">🗑️</button>
+        </div>
+      </div>
+    `;
+    card.addEventListener("click", async (e) => {
+      const act = e.target.dataset.dact;
+      if (act === "rename") {
+        e.stopPropagation();
+        const next = prompt("Новое название черновика:", d.name || "");
+        if (next && next.trim()) {
+          d.name = next.trim();
+          d.updatedAt = Date.now();
+          await putDraft(d);
+          renderDraftsHome();
+        }
+      } else if (act === "dup") {
+        e.stopPropagation();
+        const copy = {
+          ...d,
+          id: "draft_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          name: (d.name || "Черновик") + " (копия)",
+          updatedAt: Date.now()
+        };
+        await putDraft(copy);
+        renderDraftsHome();
+      } else if (act === "del") {
+        e.stopPropagation();
+        if (confirm(`Удалить черновик «${d.name || "Без названия"}»?`)) {
+          await deleteDraftById(d.id);
+          renderDraftsHome();
+        }
+      } else {
+        openDraft(d.id);
+      }
+    });
+    draftsGridEl.appendChild(card);
+  });
+}
+
+async function goToHome() {
+  stopPreview();
+  stopPreviewAudio();
+  if (currentDraftId) await saveProjectToDB();
+  document.body.dataset.view = "home";
+  await renderDraftsHome();
+}
+
+document.getElementById("backToHomeBtn").addEventListener("click", (e) => {
+  e.stopPropagation();
+  goToHome();
+});
+projectTitleInput.addEventListener("click", (e) => e.stopPropagation());
+projectTitleInput.addEventListener("input", () => {
+  currentDraftName = projectTitleInput.value;
+  scheduleSaveProject();
+});
+document.getElementById("heroNewDraftBtn").addEventListener("click", openNewDraft);
+document.getElementById("tpl4Strips").addEventListener("click", openNewDraft);
+document.querySelectorAll(".tpl-card.soon").forEach((el) => {
+  el.addEventListener("click", () => {
+    alert(`Шаблон «${el.dataset.soon}» скоро появится в Суша-рилс 🍓\nПока доступен шаблон «4 фото — Наш день»!`);
+  });
+});
+
 async function compressImageForStorage(img, originalFile) {
-  // Keep crisp quality (max 1600px) while preventing mobile RAM / storage overflow
   const maxDim = 1600;
   if (img.width <= maxDim && img.height <= maxDim && originalFile.size <= 1_200_000) {
     return originalFile;
@@ -1815,7 +2488,7 @@ canvasFrame.addEventListener("drop", async (e) => {
 
 // Scene & slot buttons
 document.getElementById("clearProjectBtn").addEventListener("click", async () => {
-  if (!confirm("Очистить все фото и сцены, чтобы начать новый ролик? 🍓")) return;
+  if (!confirm("Очистить все фото и сцены в этом черновике? 🍓")) return;
   stopPreview();
   stopPreviewAudio();
   audioFile = null;
@@ -1825,9 +2498,8 @@ document.getElementById("clearProjectBtn").addEventListener("click", async () =>
   scenes = [createScene("09:00", "")];
   currentSceneIdx = 0;
   selectedSlotIdx = 0;
-  await clearProjectDB();
   renderAll();
-  if (saveBadgeEl) saveBadgeEl.textContent = "💾 Новый проект";
+  await saveProjectToDB();
 });
 
 document.getElementById("addSceneBtn").addEventListener("click", () => {
@@ -2315,8 +2987,18 @@ if (document.fonts && document.fonts.ready) {
   document.fonts.ready.then(() => renderAll());
 }
 
-renderAll();
-restoreProjectFromDB();
+// Save prefs into current draft too
+const origSavePrefs = savePrefs;
+savePrefs = function() {
+  origSavePrefs();
+  if (currentDraftId) scheduleSaveProject();
+};
+
+// Startup: migrate any legacy draft & show Home screen
+(async function initApp() {
+  await migrateLegacyDraftIfNeeded();
+  await renderDraftsHome();
+})();
 </script>
 </body>
 </html>
