@@ -1,8 +1,7 @@
-const CACHE_NAME = "susha-reels-cache-v2";
+const CACHE_NAME = "susha-reels-cache-v3";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./video.html",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png"
