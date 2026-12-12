@@ -27,6 +27,9 @@
     --shadow-md: 0 10px 30px rgba(255, 56, 104, 0.14);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    overscroll-behavior-y: contain;
+  }
   body {
     margin: 0;
     font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
@@ -591,6 +594,7 @@
     </div>
     <h1 class="brand-title">Суша-рилс</h1>
     <span class="badge">9:16 • 1080×1920</span>
+    <span class="badge" id="saveBadge" style="background:#e7faef;color:#1d8a55;border-color:#a5e6c3;">💾 Сохранено</span>
   </div>
   <div class="header-hint">🍓 Перетаскивай фото • Двигай мышкой/пальцем • Колёсико или щипок = масштаб</div>
 </header>
@@ -599,7 +603,10 @@
   <!-- Left: Scenes list -->
   <aside class="sidebar left">
     <div class="sidebar-header">
-      <div class="sidebar-title">⏰ Сцены ролика</div>
+      <div class="sidebar-title">
+        <span>⏰ Сцены ролика</span>
+        <button class="icon-btn del" id="clearProjectBtn" title="Начать новый ролик (очистить всё)" style="width:auto;padding:2px 7px;font-size:11px;">🗑️ Новый</button>
+      </div>
       <button class="btn primary full" id="addSceneBtn">＋ Добавить следующий час</button>
       <button class="btn full sm" id="addDayBtn">✨ Создать день (09:00 – 21:00)</button>
     </div>
@@ -806,7 +813,7 @@ const FONTS = [
 ];
 
 function createEmptySlot() {
-  return { img: null, scale: 1, offsetX: 0, offsetY: 0, flipX: false, rotation: 0 };
+  return { img: null, blob: null, scale: 1, offsetX: 0, offsetY: 0, flipX: false, rotation: 0 };
 }
 
 function createScene(timeText, subtitle = "") {
@@ -991,17 +998,163 @@ function loadImageFile(file) {
   });
 }
 
+// IndexedDB Autosave (survives refresh & tab close on PC and mobile!)
+const DB_NAME = "susha_reels_db_v1";
+const STORE_NAME = "project";
+const saveBadgeEl = document.getElementById("saveBadge");
+let saveTimer = null;
+
+function openProjectDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains(STORE_NAME)) {
+        req.result.createObjectStore(STORE_NAME);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function saveProjectToDB() {
+  if (!window.indexedDB) return;
+  try {
+    const db = await openProjectDB();
+    const payload = {
+      currentSceneIdx,
+      selectedSlotIdx,
+      audio: audioFile && audioArrayBuffer
+        ? { name: audioFile.name, type: audioFile.type || "audio/mpeg", buffer: audioArrayBuffer }
+        : null,
+      scenes: scenes.map(sc => ({
+        id: sc.id,
+        time: sc.time,
+        subtitle: sc.subtitle || "",
+        slots: sc.slots.map(sl => ({
+          blob: sl.blob || null,
+          scale: sl.scale,
+          offsetX: sl.offsetX,
+          offsetY: sl.offsetY,
+          flipX: !!sl.flipX,
+          rotation: sl.rotation || 0
+        }))
+      }))
+    };
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).put(payload, "current");
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+    if (saveBadgeEl) saveBadgeEl.textContent = "💾 Сохранено";
+  } catch (err) {
+    console.warn("Autosave failed:", err);
+  }
+}
+
+function scheduleSaveProject() {
+  if (saveBadgeEl) saveBadgeEl.textContent = "⏳ Сохраняю...";
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveProjectToDB, 350);
+}
+
+async function clearProjectDB() {
+  if (!window.indexedDB) return;
+  try {
+    const db = await openProjectDB();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).delete("current");
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch (_) {}
+}
+
+async function restoreProjectFromDB() {
+  if (!window.indexedDB) return;
+  try {
+    const db = await openProjectDB();
+    const saved = await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readonly");
+      const req = tx.objectStore(STORE_NAME).get("current");
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    if (!saved || !Array.isArray(saved.scenes) || saved.scenes.length === 0) return;
+
+    const restoredScenes = [];
+    for (const sc of saved.scenes) {
+      const slots = [];
+      for (let i = 0; i < 4; i++) {
+        const raw = sc.slots && sc.slots[i];
+        const slot = createEmptySlot();
+        if (raw) {
+          slot.scale = raw.scale || 1;
+          slot.offsetX = raw.offsetX || 0;
+          slot.offsetY = raw.offsetY || 0;
+          slot.flipX = !!raw.flipX;
+          slot.rotation = raw.rotation || 0;
+          if (raw.blob) {
+            slot.blob = raw.blob;
+            try { slot.img = await loadImageFile(raw.blob); } catch (_) { slot.blob = null; }
+          }
+        }
+        slots.push(slot);
+      }
+      restoredScenes.push({
+        id: sc.id || Math.random().toString(36).slice(2),
+        time: sc.time || "",
+        subtitle: sc.subtitle || "",
+        slots
+      });
+    }
+    scenes = restoredScenes;
+    currentSceneIdx = Math.min(Math.max(prefs.introEnabled ? -1 : 0, saved.currentSceneIdx || 0), scenes.length - 1);
+    selectedSlotIdx = Math.min(3, Math.max(0, saved.selectedSlotIdx || 0));
+
+    if (saved.audio && saved.audio.buffer) {
+      audioArrayBuffer = saved.audio.buffer;
+      audioFile = new File([saved.audio.buffer], saved.audio.name || "music.mp3", { type: saved.audio.type || "audio/mpeg" });
+      audioNameLabel.textContent = "🎵 " + audioFile.name;
+      audioEmptyRow.style.display = "none";
+      audioLoadedRow.style.display = "flex";
+    }
+    renderAll();
+  } catch (err) {
+    console.warn("Restore failed:", err);
+  }
+}
+
+async function compressImageForStorage(img, originalFile) {
+  // Keep crisp quality (max 1600px) while preventing mobile RAM / storage overflow
+  const maxDim = 1600;
+  if (img.width <= maxDim && img.height <= maxDim && originalFile.size <= 1_200_000) {
+    return originalFile;
+  }
+  const ratio = Math.min(maxDim / img.width, maxDim / img.height, 1);
+  const c = document.createElement("canvas");
+  c.width = Math.round(img.width * ratio);
+  c.height = Math.round(img.height * ratio);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return new Promise(res => c.toBlob(b => res(b || originalFile), "image/jpeg", 0.92));
+}
+
 async function setSlotImage(sceneIdx, slotIdx, file) {
   if (sceneIdx < 0) { sceneIdx = 0; currentSceneIdx = 0; }
   const img = await loadImageFile(file);
+  const storedBlob = await compressImageForStorage(img, file);
   const slot = scenes[sceneIdx].slots[slotIdx];
   slot.img = img;
+  slot.blob = storedBlob;
   slot.scale = 1;
   slot.offsetX = 0;
   slot.offsetY = 0;
   slot.flipX = false;
   slot.rotation = 0;
   renderAll();
+  scheduleSaveProject();
 }
 
 function drawRoundedRect(c, x, y, w, h, r) {
@@ -1424,10 +1577,12 @@ function renderSceneList() {
         [scenes[idx - 1], scenes[idx]] = [scenes[idx], scenes[idx - 1]];
         currentSceneIdx = idx - 1;
         renderAll();
+        scheduleSaveProject();
       } else if (act === "down" && idx < scenes.length - 1) {
         [scenes[idx + 1], scenes[idx]] = [scenes[idx], scenes[idx + 1]];
         currentSceneIdx = idx + 1;
         renderAll();
+        scheduleSaveProject();
       } else if (act === "del") {
         if (scenes.length === 1) {
           scenes[0] = createScene("09:00");
@@ -1436,9 +1591,11 @@ function renderSceneList() {
           currentSceneIdx = Math.min(currentSceneIdx, scenes.length - 1);
         }
         renderAll();
+        scheduleSaveProject();
       } else {
         currentSceneIdx = idx;
         renderAll();
+        scheduleSaveProject();
       }
     });
     sceneListEl.appendChild(el);
@@ -1470,10 +1627,12 @@ function renderSlotList() {
         [sc.slots[i - 1], sc.slots[i]] = [sc.slots[i], sc.slots[i - 1]];
         selectedSlotIdx = i - 1;
         renderAll();
+        scheduleSaveProject();
       } else if (sw === "down" && i < 3) {
         [sc.slots[i + 1], sc.slots[i]] = [sc.slots[i], sc.slots[i + 1]];
         selectedSlotIdx = i + 1;
         renderAll();
+        scheduleSaveProject();
       } else {
         selectedSlotIdx = i;
         if (currentSceneIdx === -1) currentSceneIdx = 0;
@@ -1544,6 +1703,7 @@ window.addEventListener("mouseup", () => {
   if (!isDragging) return;
   isDragging = false;
   canvas.classList.remove("dragging");
+  if (dragMoved) scheduleSaveProject();
   if (!dragMoved && !currentScene().slots[selectedSlotIdx].img) {
     singleFileInput.value = "";
     singleFileInput.click();
@@ -1560,6 +1720,7 @@ canvas.addEventListener("wheel", (e) => {
   const delta = e.deltaY < 0 ? 0.08 : -0.08;
   slot.scale = Math.max(1, Math.min(3, slot.scale + delta));
   renderAll();
+  scheduleSaveProject();
 }, { passive: false });
 
 // Touch gestures (1-finger drag + 2-finger pinch zoom)
@@ -1615,6 +1776,7 @@ canvas.addEventListener("touchmove", (e) => {
 }, { passive: true });
 
 canvas.addEventListener("touchend", () => {
+  if (dragMoved || pinchStartDist > 0) scheduleSaveProject();
   if (isDragging && !dragMoved && !currentScene().slots[selectedSlotIdx].img) {
     singleFileInput.value = "";
     singleFileInput.click();
@@ -1652,10 +1814,27 @@ canvasFrame.addEventListener("drop", async (e) => {
 });
 
 // Scene & slot buttons
+document.getElementById("clearProjectBtn").addEventListener("click", async () => {
+  if (!confirm("Очистить все фото и сцены, чтобы начать новый ролик? 🍓")) return;
+  stopPreview();
+  stopPreviewAudio();
+  audioFile = null;
+  audioArrayBuffer = null;
+  audioLoadedRow.style.display = "none";
+  audioEmptyRow.style.display = "flex";
+  scenes = [createScene("09:00", "")];
+  currentSceneIdx = 0;
+  selectedSlotIdx = 0;
+  await clearProjectDB();
+  renderAll();
+  if (saveBadgeEl) saveBadgeEl.textContent = "💾 Новый проект";
+});
+
 document.getElementById("addSceneBtn").addEventListener("click", () => {
   scenes.push(createScene(nextHourLabel(), ""));
   currentSceneIdx = scenes.length - 1;
   renderAll();
+  scheduleSaveProject();
 });
 
 document.getElementById("addDayBtn").addEventListener("click", () => {
@@ -1669,6 +1848,7 @@ document.getElementById("addDayBtn").addEventListener("click", () => {
   }
   currentSceneIdx = 0;
   renderAll();
+  scheduleSaveProject();
 });
 
 document.getElementById("uploadSingleBtn").addEventListener("click", () => {
@@ -1695,6 +1875,7 @@ document.getElementById("flipSlotBtn").addEventListener("click", () => {
   const slot = currentScene().slots[selectedSlotIdx];
   slot.flipX = !slot.flipX;
   renderCanvas();
+  scheduleSaveProject();
 });
 
 document.getElementById("rotateSlotBtn").addEventListener("click", () => {
@@ -1703,11 +1884,13 @@ document.getElementById("rotateSlotBtn").addEventListener("click", () => {
   slot.offsetX = 0;
   slot.offsetY = 0;
   renderCanvas();
+  scheduleSaveProject();
 });
 
 document.getElementById("clearSlotBtn").addEventListener("click", () => {
   currentScene().slots[selectedSlotIdx] = createEmptySlot();
   renderAll();
+  scheduleSaveProject();
 });
 
 document.getElementById("resetSlotBtn").addEventListener("click", () => {
@@ -1718,6 +1901,7 @@ document.getElementById("resetSlotBtn").addEventListener("click", () => {
   slot.flipX = false;
   slot.rotation = 0;
   renderAll();
+  scheduleSaveProject();
 });
 
 zoomSlider.addEventListener("input", () => {
@@ -1725,6 +1909,7 @@ zoomSlider.addEventListener("input", () => {
   slot.scale = parseFloat(zoomSlider.value);
   zoomLabel.textContent = Math.round(slot.scale * 100) + "%";
   renderCanvas();
+  scheduleSaveProject();
 });
 
 fontSizeSlider.addEventListener("input", () => {
@@ -1739,12 +1924,14 @@ timeInput.addEventListener("input", () => {
   renderSceneList();
   renderFontPicker();
   renderCanvas();
+  scheduleSaveProject();
 });
 
 subtitleInput.addEventListener("input", () => {
   currentScene().subtitle = subtitleInput.value;
   renderSceneList();
   renderCanvas();
+  scheduleSaveProject();
 });
 
 timeStyleSelect.addEventListener("change", () => {
@@ -1836,6 +2023,7 @@ audioFileInput.addEventListener("change", async (e) => {
   audioNameLabel.textContent = "🎵 " + f.name;
   audioEmptyRow.style.display = "none";
   audioLoadedRow.style.display = "flex";
+  scheduleSaveProject();
 });
 
 function stopPreviewAudio() {
@@ -1866,6 +2054,7 @@ document.getElementById("removeAudioBtn").addEventListener("click", () => {
   audioArrayBuffer = null;
   audioLoadedRow.style.display = "none";
   audioEmptyRow.style.display = "flex";
+  scheduleSaveProject();
 });
 
 // Preview playback
@@ -2127,6 +2316,7 @@ if (document.fonts && document.fonts.ready) {
 }
 
 renderAll();
+restoreProjectFromDB();
 </script>
 </body>
 </html>
