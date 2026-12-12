@@ -816,7 +816,15 @@
   }
   .status-text { font-size: 12px; color: var(--berry-dark); font-weight: 700; text-align: center; }
 
-  .hidden-input { display: none; }
+  .hidden-input {
+    position: fixed;
+    left: -9999px;
+    top: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
 
   .confetti {
     position: fixed;
@@ -1045,7 +1053,8 @@
   <!-- Center: Interactive 9:16 Preview -->
   <main class="stage-wrap">
     <div class="stage-toolbar">
-      <button class="btn primary" id="upload4Btn">📸 Загрузить 4 фото</button>
+      <button class="btn primary" id="upload4Btn">📸 4 фото</button>
+      <button class="btn" id="toolbarSingleBtn">📷 +1 фото</button>
       <button class="btn" id="playPreviewBtn">▶ Просмотр</button>
       <button class="btn" id="resetSlotBtn">↺ Сброс</button>
     </div>
@@ -2331,6 +2340,7 @@ function renderAll() {
 // Mouse + Touch interactions on canvas
 let isDragging = false;
 let dragMoved = false;
+let lastTouchTime = 0;
 let dragStartX = 0, dragStartY = 0;
 let startOffX = 0, startOffY = 0;
 let pinchStartDist = 0, pinchStartScale = 1;
@@ -2344,6 +2354,7 @@ function getCanvasCoords(clientX, clientY) {
 }
 
 canvas.addEventListener("mousedown", (e) => {
+  if (Date.now() - lastTouchTime < 600) return; // Ignore synthetic mouse event after touch
   if (currentSceneIdx === -1) return;
   const { x, y } = getCanvasCoords(e.clientX, e.clientY);
   selectedSlotIdx = Math.min(3, Math.max(0, Math.floor(y / SLOT_H)));
@@ -2377,7 +2388,16 @@ window.addEventListener("mouseup", () => {
   isDragging = false;
   canvas.classList.remove("dragging");
   if (dragMoved) scheduleSaveProject();
-  if (!dragMoved && !currentScene().slots[selectedSlotIdx].img) {
+});
+
+// Single trusted click handler for BOTH desktop mouse clicks and mobile taps
+canvas.addEventListener("click", (e) => {
+  if (currentSceneIdx === -1) return;
+  if (dragMoved) { dragMoved = false; return; }
+  const { y } = getCanvasCoords(e.clientX, e.clientY);
+  selectedSlotIdx = Math.min(3, Math.max(0, Math.floor(y / SLOT_H)));
+  renderAll();
+  if (!currentScene().slots[selectedSlotIdx].img) {
     singleFileInput.value = "";
     singleFileInput.click();
   }
@@ -2398,6 +2418,7 @@ canvas.addEventListener("wheel", (e) => {
 
 // Touch gestures (1-finger drag + 2-finger pinch zoom)
 canvas.addEventListener("touchstart", (e) => {
+  lastTouchTime = Date.now();
   if (currentSceneIdx === -1) return;
   if (e.touches.length === 1) {
     const t = e.touches[0];
@@ -2413,6 +2434,7 @@ canvas.addEventListener("touchstart", (e) => {
     renderAll();
   } else if (e.touches.length === 2) {
     isDragging = false;
+    dragMoved = true;
     const dx = e.touches[0].clientX - e.touches[1].clientX;
     const dy = e.touches[0].clientY - e.touches[1].clientY;
     pinchStartDist = Math.hypot(dx, dy);
@@ -2421,13 +2443,14 @@ canvas.addEventListener("touchstart", (e) => {
 }, { passive: true });
 
 canvas.addEventListener("touchmove", (e) => {
+  lastTouchTime = Date.now();
   if (currentSceneIdx === -1) return;
   if (e.touches.length === 1 && isDragging) {
     const t = e.touches[0];
     const { x, y } = getCanvasCoords(t.clientX, t.clientY);
     const dx = x - dragStartX;
     const dy = y - dragStartY;
-    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) dragMoved = true;
+    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) dragMoved = true;
     const slot = currentScene().slots[selectedSlotIdx];
     if (slot.img) {
       slot.offsetX = startOffX + dx;
@@ -2435,6 +2458,7 @@ canvas.addEventListener("touchmove", (e) => {
       renderCanvas();
     }
   } else if (e.touches.length === 2 && pinchStartDist > 0) {
+    dragMoved = true;
     const dx = e.touches[0].clientX - e.touches[1].clientX;
     const dy = e.touches[0].clientY - e.touches[1].clientY;
     const dist = Math.hypot(dx, dy);
@@ -2449,11 +2473,8 @@ canvas.addEventListener("touchmove", (e) => {
 }, { passive: true });
 
 canvas.addEventListener("touchend", () => {
+  lastTouchTime = Date.now();
   if (dragMoved || pinchStartDist > 0) scheduleSaveProject();
-  if (isDragging && !dragMoved && !currentScene().slots[selectedSlotIdx].img) {
-    singleFileInput.value = "";
-    singleFileInput.click();
-  }
   isDragging = false;
   pinchStartDist = 0;
 });
@@ -2523,12 +2544,21 @@ document.getElementById("addDayBtn").addEventListener("click", () => {
   scheduleSaveProject();
 });
 
-document.getElementById("uploadSingleBtn").addEventListener("click", () => {
+function openSinglePicker() {
   singleFileInput.value = "";
   singleFileInput.click();
-});
+}
+document.getElementById("uploadSingleBtn").addEventListener("click", openSinglePicker);
+document.getElementById("toolbarSingleBtn").addEventListener("click", openSinglePicker);
 singleFileInput.addEventListener("change", async (e) => {
-  if (e.target.files[0]) await setSlotImage(currentSceneIdx, selectedSlotIdx, e.target.files[0]);
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  await setSlotImage(currentSceneIdx, selectedSlotIdx, file);
+  // On mobile, switch back to Stage tab so the newly added photo is immediately visible
+  if (window.innerWidth <= 960) {
+    document.body.dataset.mobTab = "stage";
+    document.querySelectorAll(".mob-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === "stage"));
+  }
 });
 
 document.getElementById("upload4Btn").addEventListener("click", () => {
