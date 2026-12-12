@@ -636,12 +636,16 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    display: flex;
-    flex-direction: column;
   }
-  .drop-zone-slot { flex: 1; border-bottom: 1px dashed rgba(255,255,255,0.1); transition: background 0.15s; }
-  .drop-zone-slot:last-child { border-bottom: none; }
-  .drop-zone-slot.dragover { background: rgba(255, 56, 104, 0.34); box-shadow: inset 0 0 0 4px #ff3868; }
+  .drop-highlight {
+    position: absolute;
+    display: none;
+    background: rgba(255, 56, 104, 0.34);
+    box-shadow: inset 0 0 0 4px #ff3868;
+    border-radius: 6px;
+    transition: all 0.1s ease;
+  }
+  .drop-highlight.show { display: block; }
 
   /* Buttons */
   .btn {
@@ -757,6 +761,7 @@
     gap: 6px;
     max-height: 195px;
     overflow-y: auto;
+    overflow-x: hidden;
     padding-right: 2px;
   }
   .font-card {
@@ -769,6 +774,8 @@
     flex-direction: column;
     align-items: center;
     gap: 1px;
+    min-width: 0;
+    overflow: hidden;
     transition: transform 0.15s, border-color 0.15s, background 0.15s;
   }
   .font-card:hover { border-color: var(--berry-light); background: #fff; transform: translateY(-1px); }
@@ -777,8 +784,37 @@
     background: linear-gradient(135deg, #fff0f5, #ffdbe7);
     box-shadow: 0 3px 10px rgba(255, 56, 104, 0.16);
   }
-  .font-sample { font-size: 20px; line-height: 1.15; color: var(--text); white-space: nowrap; }
+  .font-sample {
+    font-size: 18px;
+    line-height: 1.2;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    text-align: center;
+  }
   .font-name { font-size: 10.5px; color: var(--muted); font-family: 'Nunito', sans-serif; font-weight: 700; }
+
+  /* Quick emoji bar */
+  .emoji-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 2px;
+  }
+  .emoji-btn {
+    background: var(--panel-soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px 7px;
+    font-size: 14px;
+    cursor: pointer;
+    line-height: 1.2;
+    transition: transform 0.12s, background 0.12s, border-color 0.12s;
+  }
+  .emoji-btn:hover { background: #ffe0ea; border-color: var(--berry-light); transform: scale(1.1); }
+  .emoji-btn.clear-em { font-size: 11px; font-weight: 800; color: var(--muted); padding: 3px 8px; }
 
   .checkbox-row {
     display: flex;
@@ -1079,10 +1115,7 @@
     <div class="canvas-frame" id="canvasFrame">
       <canvas id="previewCanvas" width="1080" height="1920"></canvas>
       <div class="drop-overlay" id="dropOverlay">
-        <div class="drop-zone-slot" data-slot="0"></div>
-        <div class="drop-zone-slot" data-slot="1"></div>
-        <div class="drop-zone-slot" data-slot="2"></div>
-        <div class="drop-zone-slot" data-slot="3"></div>
+        <div class="drop-highlight" id="dropHighlight"></div>
       </div>
     </div>
   </main>
@@ -1110,12 +1143,28 @@
       <div class="sidebar-title">✨ Время, подпись и шрифт</div>
       <div class="grid-2">
         <div class="field">
-          <label>Время (сцена)</label>
+          <label id="timeFieldLabel">Время / текст (сцена)</label>
           <input type="text" id="timeInput" placeholder="10:00">
         </div>
         <div class="field">
-          <label>Подпись под временем</label>
+          <label>Подпись снизу</label>
           <input type="text" id="subtitleInput" placeholder="завтрак ☕">
+        </div>
+      </div>
+      <div class="field">
+        <label>Смайл в заголовке (поменять или убрать)</label>
+        <div class="emoji-bar" id="emojiBar">
+          <button type="button" class="emoji-btn clear-em" data-em="">✕ Убрать</button>
+          <button type="button" class="emoji-btn" data-em="🍓">🍓</button>
+          <button type="button" class="emoji-btn" data-em="✨">✨</button>
+          <button type="button" class="emoji-btn" data-em="💖">💖</button>
+          <button type="button" class="emoji-btn" data-em="☕">☕</button>
+          <button type="button" class="emoji-btn" data-em="🌸">🌸</button>
+          <button type="button" class="emoji-btn" data-em="🎀">🎀</button>
+          <button type="button" class="emoji-btn" data-em="🔥">🔥</button>
+          <button type="button" class="emoji-btn" data-em="🥂">🥂</button>
+          <button type="button" class="emoji-btn" data-em="📸">📸</button>
+          <button type="button" class="emoji-btn" data-em="🌙">🌙</button>
         </div>
       </div>
       <div class="field">
@@ -1134,10 +1183,10 @@
             <option value="dark-pill">🖤 Тёмная</option>
             <option value="white-pill">🤍 Белая</option>
             <option value="text-shadow">✨ Текст с тенью</option>
-            <option value="none">Без времени</option>
+            <option value="none">Без текста</option>
           </select>
         </div>
-        <div class="field">
+        <div class="field" id="dividerFieldWrap">
           <label>Разделители</label>
           <select id="dividerSelect">
             <option value="none">Без линий</option>
@@ -1147,18 +1196,22 @@
           </select>
         </div>
       </div>
+      <div class="field" id="photoboothFooterWrap" style="display:none;">
+        <label>Подпись внизу ленты фотобудки</label>
+        <input type="text" id="photoboothFooterInput" placeholder="SUSHA PHOTOBOOTH 🍓 2026">
+      </div>
       <label class="checkbox-row">
         <input type="checkbox" id="guidesCheck" checked>
         <span>Показывать линии глаз (только тут)</span>
       </label>
     </div>
 
-    <!-- Friend names -->
+    <!-- Friend names / Slot badges -->
     <div class="card card-names">
-      <div class="sidebar-title">🏷️ Имена подружек</div>
+      <div class="sidebar-title" id="namesCardTitle">🏷️ Имена подружек</div>
       <label class="checkbox-row">
         <input type="checkbox" id="showNamesCheck">
-        <span>Показывать имена в углу фото</span>
+        <span>Показывать подписи в углу фото</span>
       </label>
       <div class="grid-2" id="namesInputsWrap">
         <input type="text" id="name0" placeholder="1. Суша">
@@ -1394,7 +1447,8 @@ let prefs = {
   introDuration: 2.0,
   duration: 2.5,
   transition: "fade",
-  audioStart: 0
+  audioStart: 0,
+  photoboothFooter: "SUSHA PHOTOBOOTH 🍓 2026"
 };
 
 function loadPrefs() {
@@ -1441,7 +1495,11 @@ const fontSizeLabel = document.getElementById("fontSizeLabel");
 const durationInput = document.getElementById("durationInput");
 const transitionSelect = document.getElementById("transitionSelect");
 const showNamesCheck = document.getElementById("showNamesCheck");
+const namesCardTitle = document.getElementById("namesCardTitle");
 const nameInputs = [0,1,2,3].map(i => document.getElementById("name" + i));
+const dividerFieldWrap = document.getElementById("dividerFieldWrap");
+const photoboothFooterWrap = document.getElementById("photoboothFooterWrap");
+const photoboothFooterInput = document.getElementById("photoboothFooterInput");
 const introCheck = document.getElementById("introCheck");
 const introTitleInput = document.getElementById("introTitleInput");
 const introSubInput = document.getElementById("introSubInput");
@@ -1471,6 +1529,7 @@ function syncControlsFromPrefs() {
   durationInput.value = prefs.duration;
   transitionSelect.value = prefs.transition;
   audioStartInput.value = prefs.audioStart;
+  photoboothFooterInput.value = prefs.photoboothFooter || "";
 }
 syncControlsFromPrefs();
 
@@ -1525,15 +1584,19 @@ function currentScene() {
   return scenes[currentSceneIdx];
 }
 
-function nextHourLabel() {
-  if (scenes.length === 0) return "09:00";
-  const last = scenes[scenes.length - 1].time;
-  const m = last.match(/^(\d{1,2}):(\d{2})$/);
-  if (m) {
-    const h = (parseInt(m[1], 10) + 1) % 24;
-    return `${String(h).padStart(2, "0")}:${m[2]}`;
+function nextSceneDefaultText() {
+  const tpl = getTemplate();
+  if (tpl.id === "4-strips" || tpl.id === "grid-2x2" || tpl.id === "photobooth") {
+    if (scenes.length === 0) return tpl.defaultTime;
+    const last = scenes[scenes.length - 1].time;
+    const m = last.match(/^(\d{1,2}):(\d{2})$/);
+    if (m) {
+      const h = (parseInt(m[1], 10) + 1) % 24;
+      return `${String(h).padStart(2, "0")}:${m[2]}`;
+    }
+    return `${String((9 + scenes.length) % 24).padStart(2, "0")}:00`;
   }
-  return `${String((9 + scenes.length) % 24).padStart(2, "0")}:00`;
+  return tpl.defaultTime;
 }
 
 function loadImageFile(file) {
@@ -2049,18 +2112,20 @@ function renderIntroToContext(c, extraZoom = 1) {
   c.fillStyle = bg;
   c.fillRect(0, 0, W, H);
 
-  // If scene 0 has photos, draw them softly blurred underneath for aesthetic depth
-  if (scenes[0] && scenes[0].slots.some(s => s.img)) {
+  // If scene 0 has photos, draw them softly blurred underneath using active template layout
+  const introTpl = getTemplate();
+  if (scenes[0] && scenes[0].slots.slice(0, introTpl.slotCount).some(s => s.img)) {
     c.save();
     c.globalAlpha = 0.28;
     c.filter = "blur(18px)";
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < introTpl.slotCount; i++) {
       if (scenes[0].slots[i].img) {
+        const r = introTpl.slots[i];
         c.save();
         c.beginPath();
-        c.rect(0, i * SLOT_H, W, SLOT_H);
+        c.rect(r.x, r.y, r.w, r.h);
         c.clip();
-        drawSlotImage(c, scenes[0].slots[i], i * SLOT_H, extraZoom);
+        drawSlotImageRect(c, scenes[0].slots[i], r, extraZoom);
         c.restore();
       }
     }
@@ -2140,14 +2205,17 @@ function renderSceneToContext(c, scene, forExport = false, extraZoom = 1, tplId 
     c.fill();
     c.restore();
 
-    // Retro footer on strip
-    c.save();
-    c.fillStyle = "#e03a68";
-    c.font = "800 32px 'Comfortaa', 'Nunito', sans-serif";
-    c.textAlign = "center";
-    c.textBaseline = "middle";
-    c.fillText("SUSHA PHOTOBOOTH  🍓  2026", W / 2, 1785);
-    c.restore();
+    // Retro footer on strip (customizable)
+    const pbFooter = (prefs.photoboothFooter || "").trim();
+    if (pbFooter) {
+      c.save();
+      c.fillStyle = "#e03a68";
+      c.font = "800 32px 'Comfortaa', 'Nunito', sans-serif";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillText(pbFooter, W / 2, 1785);
+      c.restore();
+    }
   } else if (tpl.id === "polaroid") {
     const bg = c.createLinearGradient(0, 0, W, H);
     bg.addColorStop(0, "#fff0f4");
@@ -2554,7 +2622,41 @@ function renderSlotList() {
   subtitleInput.value = sc.subtitle || "";
 }
 
+function syncTemplateUI() {
+  const tpl = getTemplate();
+  const isTimeline = (tpl.id === "4-strips" || tpl.id === "grid-2x2" || tpl.id === "photobooth");
+  const hasDividers = (tpl.id === "4-strips" || tpl.id === "grid-2x2" || tpl.id === "before-after");
+
+  // Scene buttons
+  document.getElementById("addSceneBtn").textContent = isTimeline ? "＋ Добавить следующий час" : "＋ Добавить сцену";
+  document.getElementById("addDayBtn").style.display = isTimeline ? "" : "none";
+
+  // Toolbar single photo button (redundant when template has only 1 slot)
+  document.getElementById("toolbarSingleBtn").style.display = tpl.slotCount === 1 ? "none" : "";
+
+  // Dividers & photobooth footer
+  dividerFieldWrap.style.display = hasDividers ? "" : "none";
+  photoboothFooterWrap.style.display = tpl.id === "photobooth" ? "" : "none";
+
+  // Friend names / Slot labels card — show ONLY as many inputs as the template has slots!
+  if (tpl.slotCount === 4) {
+    namesCardTitle.textContent = "🏷️ Имена подружек (4)";
+  } else if (tpl.id === "before-after") {
+    namesCardTitle.textContent = "🏷️ Подписи на фото (2)";
+  } else if (tpl.id === "polaroid") {
+    namesCardTitle.textContent = "🏷️ Подписи на полароидах (2)";
+  } else {
+    namesCardTitle.textContent = "🏷️ Подпись в углу кадра";
+  }
+
+  nameInputs.forEach((el, i) => {
+    el.style.display = i < tpl.slotCount ? "" : "none";
+    el.placeholder = tpl.slotLabels[i] || `Подпись ${i + 1}`;
+  });
+}
+
 function renderAll() {
+  syncTemplateUI();
   renderSceneList();
   renderSlotList();
   renderFontPicker();
@@ -2703,20 +2805,27 @@ canvas.addEventListener("touchend", () => {
   pinchStartDist = 0;
 });
 
-// Drag & Drop files onto slots
-const dropSlots = document.querySelectorAll(".drop-zone-slot");
+// Drag & Drop files onto slots (adapts to ANY template geometry!)
+const dropHighlight = document.getElementById("dropHighlight");
 canvasFrame.addEventListener("dragover", (e) => {
   e.preventDefault();
-  const { y } = getCanvasCoords(e.clientX, e.clientY);
-  const slotIdx = Math.min(3, Math.max(0, Math.floor(y / SLOT_H)));
-  dropSlots.forEach((el, idx) => el.classList.toggle("dragover", idx === slotIdx));
+  const { x, y } = getCanvasCoords(e.clientX, e.clientY);
+  const slotIdx = findSlotAt(x, y);
+  const r = getTemplate().slots[slotIdx];
+  if (r) {
+    dropHighlight.style.left = (r.x / W * 100) + "%";
+    dropHighlight.style.top = (r.y / H * 100) + "%";
+    dropHighlight.style.width = (r.w / W * 100) + "%";
+    dropHighlight.style.height = (r.h / H * 100) + "%";
+    dropHighlight.classList.add("show");
+  }
 });
 canvasFrame.addEventListener("dragleave", () => {
-  dropSlots.forEach(el => el.classList.remove("dragover"));
+  dropHighlight.classList.remove("show");
 });
 canvasFrame.addEventListener("drop", async (e) => {
   e.preventDefault();
-  dropSlots.forEach(el => el.classList.remove("dragover"));
+  dropHighlight.classList.remove("show");
   const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith("image/"));
   if (files.length === 0) return;
   if (currentSceneIdx === -1) currentSceneIdx = 0;
@@ -2749,7 +2858,7 @@ document.getElementById("clearProjectBtn").addEventListener("click", async () =>
 });
 
 document.getElementById("addSceneBtn").addEventListener("click", () => {
-  scenes.push(createScene(nextHourLabel(), ""));
+  scenes.push(createScene(nextSceneDefaultText(), ""));
   currentSceneIdx = scenes.length - 1;
   renderAll();
   scheduleSaveProject();
@@ -2860,6 +2969,28 @@ subtitleInput.addEventListener("input", () => {
   renderSceneList();
   renderCanvas();
   scheduleSaveProject();
+});
+
+// Quick emoji replace / remove for scene title
+document.getElementById("emojiBar").addEventListener("click", (e) => {
+  const btn = e.target.closest(".emoji-btn");
+  if (!btn) return;
+  const em = btn.dataset.em;
+  // Strip trailing/existing pictographic emojis cleanly
+  const cleaned = (currentScene().time || "").replace(/\s*[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]+\s*$/gu, "").trim();
+  const nextVal = em ? (cleaned ? `${cleaned} ${em}` : em) : cleaned;
+  currentScene().time = nextVal;
+  timeInput.value = nextVal;
+  renderSceneList();
+  renderFontPicker();
+  renderCanvas();
+  scheduleSaveProject();
+});
+
+photoboothFooterInput.addEventListener("input", () => {
+  prefs.photoboothFooter = photoboothFooterInput.value;
+  savePrefs();
+  renderCanvas();
 });
 
 timeStyleSelect.addEventListener("change", () => {
